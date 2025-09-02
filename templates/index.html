@@ -1,0 +1,95 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Dictionary</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .animate-spin-reverse {
+            animation: spin 1.5s linear infinite reverse;
+        }
+    </style>
+</head>
+
+<body class="w-full min-h-screen bg-gradient-to-br from-[#f0f9ff] to-[#d2eafb] pt-5">
+    <!-- Header -->
+    <header class="text-center my-6">
+        <div class="flex justify-center mt-9">
+            <img src="{% static 'images/2.svg' %}" alt="img" class="w-20 my-3 pl-1">
+        </div>
+
+        <h1
+            class="text-4xl font-bold block bg-gradient-to-r from-[#4a3a75] to-[#253d75] bg-clip-text text-transparent">
+            Dictionary
+        </h1>
+        <p class="text-lg text-gray-600 mt-2">Discover the beauty of English words</p>
+    </header>
+
+    <!-- Search Form -->
+    <div class="mb-9 animate-slide-up">
+        <form method="get" action="{% url 'dictionary' %}"
+              class="relative flex max-w-2xl shadow-lg rounded-xl overflow-hidden w-[93%] mx-auto">
+            <input type="text" name="word" placeholder="Search for a word..."
+                   class="w-full p-5 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 md:text-lg"
+                   value="{{ request.GET.word|default:'' }}" autocomplete="off">
+            <button type="submit"
+                    class="text-white px-5 flex items-center justify-center bg-gradient-to-r from-blue-500 to-blue-700">
+                <img src="{% static 'images/1.svg' %}" class="w-5" alt="">
+            </button>
+        </form>
+        {% if error %}
+            <p class="text-center text-red-400 mt-3">{{ error }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Result -->
+    {% if result %}
+    <div class="result max-w-2xl mx-auto bg-white p-6 rounded-xl shadow-md">
+        <h2 class="text-2xl font-bold mb-2 text-blue-700">{{ result.word }}</h2>
+
+        {% if result.phonetics %}
+            <audio controls class="mb-4">
+                <source src="{{ result.phonetics.0 }}" type="audio/mpeg">
+                Your browser does not support the audio element.
+            </audio>
+        {% endif %}
+
+        {% for meaning in result.meanings %}
+            <div class="mb-4">
+                <h3 class="text-lg font-semibold text-indigo-700">{{ meaning.partOfSpeech }}</h3>
+                <ul class="list-disc list-inside text-gray-700">
+                    {% for d in meaning.definitions %}
+                        <li>{{ d }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Empty State -->
+    {% if not result and not error and not request.GET.word %}
+    <div id="empty-state" class="text-center animate-fade-in">
+        <div class="max-w-md mx-auto mt-16 mb-5">
+            <div class="flex justify-center">
+                <img src="{% static 'images/3.svg' %}" alt="img" class="w-20 mb-3">
+            </div>
+            <h3 class="text-2xl font-medium text-gray-700 mb-2">Explore the Dictionary</h3>
+            <p class="text-gray-500 mb-6">
+                Enter a word to discover its meaning, pronunciation, and synonyms
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+</body>
+</html>
